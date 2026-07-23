@@ -369,9 +369,14 @@ name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
+# NOTE: Windows needs the same redirect as Linux, for a different reason. PyPI ships
+# CUDA-enabled torch wheels for linux, but the win_amd64 wheels on PyPI are CPU-only, so
+# a plain `uv sync` on an NVIDIA machine silently resolves to `torch==*+cpu` and every
+# `device = "cuda"` run falls back to CPU. macOS keeps resolving from PyPI (MPS backend,
+# no CUDA wheels exist).
 [tool.uv.sources]
-torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
-torchvision = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+torchvision = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
 
 [tool.setuptools.package-data]
 lerobot = ["envs/*.json", "annotations/steerable_pipeline/prompts/*.txt"]

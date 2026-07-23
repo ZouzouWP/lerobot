@@ -207,9 +207,15 @@ pip install 'lerobot[feetech]'        # Feetech motor support
 
 _Multiple extras can be combined (e.g., `.[core_scripts,pi,pusht]`). For a full list of available extras, refer to `pyproject.toml`._
 
-### PyTorch CUDA variant (Linux only)
+### PyTorch CUDA variant (Linux and Windows)
 
-On Linux, the install path determines which CUDA wheel you get. macOS and Windows installs use the PyPI default (MPS / CPU / CUDA-Windows wheel respectively) and can skip this section.
+On Linux and Windows, the install path determines which CUDA wheel you get. macOS installs use the PyPI default (MPS backend; no CUDA wheels exist) and can skip this section.
+
+<Tip warning={true}>
+
+On Windows, the `torch` wheels published on PyPI are **CPU-only** — unlike Linux, where the PyPI wheel bundles CUDA. A Windows install that resolves from PyPI therefore yields `torch==*+cpu`, `torch.cuda.is_available()` returns `False`, and runs silently fall back to CPU even on a supported NVIDIA GPU. Source installs via `uv` are redirected to the CUDA index below; if you install with `pip`, pass `--index-url` explicitly.
+
+</Tip>
 
 <!-- prettier-ignore-start -->
 
@@ -218,7 +224,14 @@ On Linux, the install path determines which CUDA wheel you get. macOS and Window
 
 **Source install via `uv` (`uv sync` or `uv pip install -e .`)**
 
-`torch` and `torchvision` are pinned by the project to the **CUDA 12.8** PyTorch index (`https://download.pytorch.org/whl/cu128`, driver floor **570.86**) — covers Ampere/Ada/Hopper/Blackwell GPUs. No action needed for typical NVIDIA setups.
+`torch` and `torchvision` are pinned by the project to the **CUDA 12.8** PyTorch index (`https://download.pytorch.org/whl/cu128`, driver floor **570.86**) on both Linux and Windows — covers Ampere/Ada/Hopper/Blackwell GPUs. No action needed for typical NVIDIA setups.
+
+On a machine with no NVIDIA GPU, this still pulls the (large) CUDA wheels. To get the CPU build instead:
+
+```bash
+uv pip install --force-reinstall torch torchvision \
+    --index-url https://download.pytorch.org/whl/cpu
+```
 
 To override for a different CUDA variant:
 
